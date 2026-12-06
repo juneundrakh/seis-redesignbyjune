@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEIS Redesign Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm campus utility, friendly not cute
+   IDEA: a student's term planner: the things that need you, first
+   PICTURE: the live app itself (cards, week grid, seat meters)
+   COLOUR+TYPE: warm stone ground, ink, one orange accent; Inter
+   LAYOUT: fixed sidebar + content; stacks to top nav under 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F5F2,#151412);--card:light-dark(#fff,#1F1D1A);--ink:light-dark(#1C1B19,#F1EEE8);--mut:light-dark(#5E5A52,#B3ADA2);
+--line:light-dark(#E4E1DA,#34312C);--row:light-dark(#EEEBE5,#2A2824);--inb:light-dark(#CFCAC0,#4A463F);
+--acc:#E35205;--accT:light-dark(#A63C06,#FF9A62);--accS:light-dark(#FBE9DF,#3A2216);--accD:light-dark(#7A2C04,#FFB48A);
+--ok:light-dark(#1E5A36,#7FD3A0);--okS:light-dark(#E5F2EA,#17301F);--bl:light-dark(#1D3F75,#9DBDF2);--blS:light-dark(#E3ECFA,#18243A);
+--pu:light-dark(#4B2D7F,#C9B2F2);--puS:light-dark(#EEE8F8,#272035);--sun:#F4B740}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html:root[data-mode=light]{color-scheme:light}html:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,3.4vw,36px);line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}h2{font-size:19px;margin:0}h3{font-size:16px;margin:0}
+p{margin:0}a{color:var(--accT)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}main:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.shell{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 14px;font-weight:800;font-size:20px}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:17px}
+.me{display:flex;align-items:center;gap:10px;padding:6px 10px 16px}.av{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.me small{display:block;color:var(--mut);font-size:13px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:500;min-height:44px}
+.nav:hover{background:var(--row)}.nav[aria-current=page]{background:var(--accS);font-weight:700}
+.count{background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.help{margin-top:auto;background:var(--bg);border-radius:12px;padding:14px;font-size:13px;color:var(--mut)}.help b{color:var(--ink);display:block}
+.tg{position:relative;width:60px;height:32px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--row);cursor:pointer;padding:0;transition:background .25s}.tg:hover{border-color:var(--inb)}.side .tg{margin-bottom:14px}@media(max-width:860px){.side .tg{margin-bottom:0}}
+.tg .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 1px 4px #0003;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,.7,.3,1)}.tg[aria-checked=true] .kn{transform:translateX(28px) rotate(-30deg)}.tg[aria-checked=true]{background:#2E2A44}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--accT);font-weight:600;cursor:pointer;text-align:left}
+main{flex:1;padding:24px clamp(16px,3.5vw,48px) 72px;max-width:1220px;display:flex;flex-direction:column;gap:24px}
+.concept{font-size:12px;color:var(--mut);font-weight:500}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}.hd .sub{color:var(--mut);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+.stackv{display:flex;flex-direction:column;gap:10px}.stackv>.badge{align-self:flex-start}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 15px Inter,sans-serif;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;border:1px solid var(--inb);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:#C94604}
+.btn.ok{background:var(--okS);border-color:var(--ok);color:var(--ok)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.wide{width:100%}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.b-ok{background:var(--okS);color:var(--ok)}.b-warn{background:var(--accS);color:var(--accD)}.b-info{background:var(--blS);color:var(--bl)}.b-ne{background:var(--row);color:var(--mut)}
+.notice{background:var(--accS);color:var(--accD);border-radius:12px;padding:12px 16px;font-weight:500;font-size:15px}
+.mut{color:var(--mut)}.sm{font-size:14px}.big{font-size:22px;font-weight:700;line-height:1.25}
+.list>*+*{border-top:1px solid var(--row)}.li{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 0}.li .grow{flex:1 1 260px}
+.pos{width:64px;text-align:center;flex:none}.pos b{display:block;font-size:30px;line-height:1}.pos span{font-size:12px;color:var(--mut)}
+.offer{background:var(--accS);border-radius:12px;padding:14px 16px!important;border:0!important}
+.tabs{display:inline-flex;background:var(--row);border-radius:11px;padding:4px;gap:4px}.tabs button{border:0;background:none;font:500 14px Inter;padding:8px 14px;border-radius:8px;color:var(--mut);cursor:pointer;min-height:36px}.tabs [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px}td{padding:12px 8px;border-top:1px solid var(--row)}.scroll{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .25s;z-index:9;max-width:90vw}#toast.show{transform:translate(-50%,0)}
+dialog{border:0;border-radius:18px;padding:28px;max-width:440px;width:92vw;background:var(--card);color:var(--ink)}dialog::backdrop{background:#0007}
+input,select{font:16px Inter,sans-serif;padding:12px 14px;border:1.5px solid var(--inb);border-radius:11px;background:var(--card);color:var(--ink);width:100%;min-height:46px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+@media(max-width:860px){.shell{flex-direction:column}.side{position:sticky;z-index:5;height:auto;width:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.side .me,.side .help,.brand span{display:none}.brand{padding:0 6px 0 0}.nav{flex:none;white-space:nowrap}}
+</style>
+<style>
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px;background:var(--card)}
+.lf{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;gap:22px;justify-content:center;max-width:560px;width:100%;margin:auto}
+.lf h1{font-size:clamp(34px,4vw,46px)}
+.show{background:var(--acc);border-radius:28px;position:relative;overflow:hidden;padding:clamp(28px,4vw,56px);color:#fff;min-height:560px}
+.show h2{font-size:clamp(32px,3.6vw,46px);line-height:1.08;max-width:12ch}.show p{opacity:.92;font-size:18px;margin-top:14px;max-width:30ch}
+.blob{position:absolute;border-radius:50%}.fl{position:absolute;background:#fff;color:#1C1B19;border-radius:16px;padding:16px 18px;box-shadow:0 18px 40px #4a1a0040;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+@media(max-width:860px){.login{grid-template-columns:1fr}.show{display:none}}
+/* timetable */
+.tt{display:grid;grid-template-columns:52px repeat(5,minmax(110px,1fr));min-width:640px}
+.tt .dh{font-weight:700;font-size:14px;padding:6px 8px 10px}.tt .dh small{display:block;color:var(--mut);font-weight:500}
+.col{position:relative;border-left:1px solid var(--row);background:repeating-linear-gradient(var(--card) 0 47px,var(--row) 47px 48px)}
+.hrs{position:relative}.hrs span{position:absolute;right:8px;font-size:12px;color:var(--mut);translate:0 -8px}
+.cls{position:absolute;left:5px;right:5px;border-radius:9px;padding:8px 10px;font-size:13px;line-height:1.3;overflow:hidden}
+.cls b{display:block;font-size:14px}.dash{background:var(--card)!important;border:2px dashed currentColor}
+.closed{position:absolute;inset:0;background:repeating-linear-gradient(135deg,var(--accS) 0 10px,transparent 10px 20px);display:grid;place-items:center;text-align:center;font-weight:700;color:var(--accD);font-size:13px;padding:8px}
+/* search */
+.res{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.res[aria-pressed=true]{outline:2px solid var(--ink)}.res .grow{flex:1}
+.chip{border:1px solid var(--inb);background:var(--card);color:var(--ink);font:500 14px Inter;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:40px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sec{background:var(--bg);border-radius:12px;padding:14px}.sec.in{background:var(--okS)}
+.meter{height:6px;background:var(--row);border-radius:9px;overflow:hidden;margin:10px 0 4px}.meter i{display:block;height:100%;border-radius:9px}
+.sbar{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:6px 6px 6px 16px}.sbar input{border:0;padding:8px 0;min-height:40px}.sbar input:focus{outline:0}
+/* account */
+.hero{background:light-dark(#1C1B19,#2A2824);color:#fff;border-radius:20px;padding:30px}.hero .amt{font-size:clamp(40px,5vw,58px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:8px 0}
+.stk{display:flex;height:14px;gap:3px}.stk i{border-radius:4px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:10px}
+/* done */
+.done{position:relative;min-height:80vh;display:grid;place-items:center}
+.conf{position:absolute;width:10px;height:22px;border-radius:3px;top:-30px;animation:fall 2.8s ease-in forwards}
+@keyframes fall{to{translate:0 90vh;rotate:540deg;opacity:0}}
+.check{width:88px;height:88px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{scale:0}}
+.wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.wk .k{border-radius:9px;padding:9px;font-size:13px;line-height:1.3;margin-top:6px}
+.wk .new{outline:2px solid var(--ok)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hm=m=>{let h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')};
+const D=['','Mon','Tue','Wed','Thu','Fri'];
+const when=c=>c.days.map(d=>D[d]).join(' & ')+' '+hm(c.s)+'–'+hm(c.e)+(c.e>=720?' pm':' am');
+// Sample catalog (made up). s/e = minutes from midnight.
+const CAT=[
+{crn:10898,code:'FINA 1220',title:'Intro to Drawing II',sec:'002',days:[1],s:540,e:770,room:'A046',ins:'S. Example',seats:4,cap:18,c:'--acc',desc:'Figure, perspective and observational drawing in a range of media, with weekly critique.'},
+{crn:10098,code:'AHIS 1212',title:'Visual Culture II',sec:'001',days:[3],s:870,e:1040,room:'B021',ins:'R. Sample',seats:6,cap:40,c:'--bl',desc:'Images and objects from the 18th century to now, and how we read them.'},
+{crn:10895,code:'FINA 1161',title:'Foundation Sculpture',sec:'002',days:[4],s:540,e:770,room:'A007',ins:'K. Demo',seats:3,cap:16,c:'--ok',waiver:1,desc:'Form, space and material: clay, plaster, wood and found objects.'},
+{crn:10892,code:'FINA 1143',title:'Foundation Media Studio',sec:'001',days:[2],s:540,e:770,room:'A225',ins:'S. Example',seats:0,cap:18,wl:3,c:'--acc',desc:'Photography, video and sound as studio tools.'},
+{crn:10094,code:'AHIS 1112',title:'Visual Culture I',sec:'001',days:[2],s:870,e:1040,room:'B021',ins:'G. Person',seats:0,cap:40,wl:5,c:'--bl',desc:'Art and visual culture from prehistory to the 18th century.'},
+{crn:10102,code:'AHIS 2250',title:'Intro to Critical & Cultural Theory',sec:'001',days:[1],s:870,e:1040,room:'B021',ins:'J. Person',seats:0,cap:35,wl:2,c:'--bl',desc:'Key ideas in critical theory, applied to images and media.'},
+{crn:10911,code:'FINA 1130',title:'Foundation Painting II',sec:'001',days:[1],s:870,e:1100,room:'A031',ins:'A. Painter',seats:8,cap:18,c:'--acc',desc:'Builds on Foundation Painting with larger compositions, colour mixing and studio critique.'},
+{crn:10912,code:'FINA 1130',title:'Foundation Painting II',sec:'002',days:[3],s:540,e:770,room:'A031',ins:'B. Brush',seats:2,cap:18,c:'--acc',desc:'Builds on Foundation Painting with larger compositions, colour mixing and studio critique.'},
+{crn:10920,code:'FINA 1190',title:'Intro to Digital Media',sec:'001',days:[5],s:540,e:770,room:'A225',ins:'C. Pixel',seats:2,cap:20,c:'--pu',desc:'Image editing, layout and motion basics for studio artists.'},
+{crn:10930,code:'FINA 2130',title:'Painting: Colour & Light',sec:'001',days:[2],s:540,e:770,room:'A031',ins:'A. Painter',seats:3,cap:16,c:'--acc',pre:'FINA 1131',desc:'Colour theory in practice, working from life and light studies.'},
+{crn:10940,code:'AHIS 2214',title:'History of Painting',sec:'001',days:[4],s:870,e:1040,room:'B021',ins:'R. Sample',seats:21,cap:40,c:'--bl',upd:'New section',desc:'Painting from the Renaissance to now, with gallery visits.'},
+{crn:10950,code:'FINA 2140',title:'Watercolour Studio',sec:'001',days:[5],s:810,e:1040,room:'A031',ins:'B. Brush',seats:0,cap:16,wl:4,c:'--acc',desc:'Transparent media, washes and plein-air work.'},
+{crn:10960,code:'PHIL 1100',title:'Critical Thinking',sec:'001',days:[4],s:630,e:740,room:'C202',ins:'T. Logic',seats:14,cap:35,c:'--pu',desc:'How to spot, build and test arguments.'},
+{crn:10970,code:'ENGL 1127',title:'Essay Writing',sec:'003',days:[2,4],s:780,e:860,room:'C408',ins:'L. Writer',seats:11,cap:30,c:'--pu',upd:'Time changed',desc:'Writing clear, well-argued academic essays.'},
+{crn:10980,code:'CRWR 1100',title:'Intro to Creative Writing',sec:'001',days:[5],s:810,e:980,room:'C110',ins:'M. Story',seats:12,cap:24,c:'--pu',upd:'New course',desc:'Fiction, poetry and drama workshops.'}];
+const byCrn=n=>CAT.find(c=>c.crn===n);
+const FALL=[{crn:9001,code:'FINA 1111',title:'Foundation Ceramics',days:[1],s:540,e:770,room:'A007',c:'--ok'},{crn:9002,code:'FINA 1120',title:'Intro to Drawing I',days:[2],s:540,e:770,room:'A046',c:'--acc'},{crn:9003,code:'FINA 1131',title:'Foundation Painting',days:[3],s:540,e:770,room:'A031',c:'--acc'},{crn:9004,code:'FINA 1142',title:'Foundation Design Studio',days:[4],s:870,e:1100,room:'A225',c:'--pu'},{crn:9005,code:'FINA 1171',title:'Foundation Printmaking',days:[5],s:540,e:770,room:'A110',c:'--bl'}];
+const CS=[{id:'cs1',code:'DSGN 1001',title:'Illustrator Basics',when:'Sat 10:00 am–1:00 pm · Jan 16 – Feb 20',fee:349},{id:'cs2',code:'PHOT 1050',title:'Smartphone Photography',when:'Tue 6:30–9:00 pm · Feb 2 – Mar 9',fee:229},{id:'cs3',code:'CERA 1100',title:'Wheel-Throwing Basics',when:'Sun 1:00–4:00 pm · Jan 17 – Mar 7',fee:389,full:1}];
+const FALLCH=15*187.20+161.40;
+const PER=187.20,FIXED=161.40,DEADLINE='Jan 15';
+const INIT={in:false,pref:'June',phone:'(604) 555-0100',addr:'123 Example St, Vancouver BC',reg:[10898,10098,10895],wl:[{crn:10892,pos:0},{crn:10094,pos:2},{crn:10102,pos:1}],cart:[],drops:[],pays:[],week:1,q:'',subj:'All',f:{open:false,fits:false,morn:false,upd:false},sel:'FINA 1130',letter:0,plan:false,last:null,term:'s',fallW:[],waiver:false,ovr:{},cs:[],csPaid:0,acct:'s',tt:'s'};
+let st;try{st={...JSON.parse(JSON.stringify(INIT)),...JSON.parse(localStorage.getItem('seis-demo-v2')||'{}')}}catch(e){st=JSON.parse(JSON.stringify(INIT))}
+let theme='';try{theme=localStorage.getItem('seis-theme')||''}catch(e){}
+const applyTheme=()=>{if(theme)document.documentElement.dataset.mode=theme;else delete document.documentElement.dataset.mode};applyTheme();
+const isDark=()=>{const h=document.documentElement.dataset.theme;return theme?theme==='dark':h?h==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E35205" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+const themeBtn=()=>`<button class="tg" type="button" role="switch" aria-checked="${isDark()}" aria-label="Dark mode" title="Switch light / dark" data-a="theme"><span class="kn">${isDark()?MOON:SUN}</span></button>`;
+const save=()=>{try{localStorage.setItem('seis-demo-v2',JSON.stringify(st))}catch(e){}};
+const overlap=(a,b)=>a.crn!==b.crn&&a.days.some(d=>b.days.includes(d))&&a.s<b.e&&b.s<a.e;
+const clashIn=(c,list)=>list.map(byCrn).find(o=>overlap(c,o));
+const charges=()=>st.reg.length*3*PER+FIXED;
+const paid=()=>st.pays.reduce((a,p)=>a+p.amt,0);
+const bal=()=>Math.round((charges()-paid())*100)/100;
+const wlOf=crn=>st.wl.find(w=>w.crn===crn);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2800)}
+let dlgOk=null;
+function dialog(html,ok,okLabel='Confirm'){const d=$('#dlg');dlgOk=ok;d.innerHTML=`<form method="dialog" class="stackv" id="dform">${html}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" value="x" type="button" data-a="close">Cancel</button><button class="btn pri" type="button" data-a="dlgok">${okLabel}</button></div></form>`;d.showModal();d.querySelector('input,button.pri')?.focus()}
+document.addEventListener('submit',e=>{if(e.target.id==='dform'){e.preventDefault();const fd=new FormData(e.target);$('#dlg').close();dlgOk&&dlgOk(fd);save();render()}
+ if(e.target.id==='login'){e.preventDefault();st.in=true;save();location.hash='home';render()}});
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+const tabs=(k,o)=>`<div class="tabs" role="group" aria-label="Term">${o.map(([v,l])=>`<button aria-pressed="${st[k]===v}" data-a="set" data-v="${k}:${v}">${l}</button>`).join('')}</div>`;
+const badge=(t,k)=>`<span class="badge b-${k}">${esc(t)}</span>`;
+const today=new Date().toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+
+/* ---------- views ---------- */
+const NAV=[['home','Home'],['courses','My courses'],['timetable','Timetable'],['search','Search & register'],['account','Account'],['records','Records'],['documents','Documents'],['profile','Profile'],['cs','Continuing Studies']];
+function shell(r,body){return `<div class="shell"><nav class="side" aria-label="Main">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="brand"><div class="mark">S</div><span>SEIS</span></div>${themeBtn()}</div>
+<div class="me"><div class="av">${esc(st.pref.slice(0,1).toUpperCase())}</div><div><b>${esc(st.pref)}</b><small>Fine Arts · Spring 2027</small></div></div>
+${NAV.map(([h,l])=>`<a class="nav" href="#${h}" ${r===h||(h==='search'&&['review','done'].includes(r))?'aria-current="page"':''}>${l}${h==='search'&&st.cart.length?`<span class="count">${st.cart.length}</span>`:''}</a>`).join('')}
+<div class="help"><b>Need help?</b>Registrar: geninfo@langara.ca<br>604-323-5241<div class="row" style="margin-top:10px;gap:14px"><button class="linkbtn" data-a="logout">Log out</button><button class="linkbtn" data-a="reset">Reset demo</button></div></div>
+</nav><main id="main" tabindex="-1"><p class="concept">Concept redesign by a student · not affiliated with Langara College · all data is made up</p>${body}</main></div>`}
+
+function login(){return `<div class="login"><div class="lf">
+<div class="row" style="justify-content:space-between"><div class="brand" style="padding:0"><div class="mark">S</div>SEIS</div>${themeBtn()}</div>
+<div><h1>Welcome back</h1><p class="mut" style="font-size:17px;margin-top:10px">Sign in to register for courses, check your timetable and pay fees.</p></div>
+<form id="login" class="stackv" style="gap:16px">
+<label class="f">Student number<input value="Demo student" readonly aria-describedby="demo"></label>
+<label class="f">PIN<input type="password" value="demo" readonly></label>
+<button class="btn pri wide" type="button" data-a="signin" style="padding:15px">Sign in to the demo</button>
+<p id="demo" class="sm mut" style="background:var(--bg);padding:12px 14px;border-radius:10px">This is a design demo: the fields are filled in for you and nothing is sent anywhere. Registration and payments in the real system pause every night 9 PM – 1 AM.</p>
+</form><p class="concept">Concept redesign by a student · not affiliated with Langara College</p></div>
+<div class="show" aria-hidden="true"><div class="blob" style="width:420px;height:420px;background:var(--sun);right:-120px;top:-130px;opacity:.9"></div><div class="blob" style="width:380px;height:380px;background:#7A2C04;left:-140px;bottom:-160px;opacity:.55"></div>
+<h2 style="position:relative">Your semester, in one place.</h2><p style="position:relative">Seats, schedule, grades and fees, without digging through menus.</p>
+<div class="fl" style="left:8%;top:52%;rotate:2deg">${badge('Seat offered','warn')}<div style="font-weight:700;margin-top:8px">FINA 1143 · Media Studio</div><div class="sm mut">Register by Sun 7:13 PM</div></div>
+<div class="fl" style="right:8%;top:40%;rotate:-3deg;animation-delay:-2s"><div class="sm mut" style="font-weight:600">Week 1 of 15</div><div class="row" style="gap:6px;margin-top:8px"><span class="badge b-warn" style="padding:14px 10px">Mon</span><span class="badge b-info" style="padding:14px 10px">Wed</span><span class="badge b-ok" style="padding:14px 10px">Thu</span></div></div>
+<div class="fl" style="left:18%;bottom:7%;rotate:-1.5deg;animation-delay:-4s"><div class="sm mut" style="font-weight:600">Spring 2027 fees</div><div style="font-size:28px;font-weight:800">$1,846.20</div>${badge('Due Jan 4','ok')}</div>
+</div></div>`}
+
+function home(){const offer=st.wl.find(w=>w.pos===0),others=st.wl.filter(w=>w.pos>0),b=bal();
+const rows=[...st.reg.map(n=>[byCrn(n),badge('Registered','ok')]),...st.wl.map(w=>[byCrn(w.crn),w.pos===0?badge('Seat offered','warn'):badge('Waitlist #'+w.pos,'ne')])];
+return `<div class="hd"><div><p class="mut">${today}</p><h1 style="margin-top:6px">Hi ${esc(st.pref)}, here’s what needs you</h1></div><p class="mut sm">Student #100000000 · Diploma: Fine Arts</p></div>
+<div class="notice">Registration, course search, payments and transcript orders pause every night 9 PM – 1 AM.</div>
+<div class="grid3">
+${offer?`<div class="card stackv">${badge('Waitlist offer','warn')}<p class="big">You got a seat in ${byCrn(offer.crn).code}</p><p class="mut sm">Register by Sun, Dec 6 at 7:13 PM, or the seat goes to the next person.</p><div style="margin-top:auto"><button class="btn pri" data-a="accept" data-v="${offer.crn}">Register now</button></div></div>`
+:`<div class="card stackv">${badge('Waitlist offers','ne')}<p class="big">No offers right now</p><p class="mut sm">We’ll show it here the moment a seat opens.</p></div>`}
+<div class="card stackv">${badge('Waitlisted','ne')}<p class="big">${others.length?others.length+' course'+(others.length>1?'s':'')+' waiting':'Not on any waitlist'}</p><p class="mut sm">${others.map(w=>byCrn(w.crn).code+' · you’re #'+w.pos).join('<br>')||'Join one from course search.'}</p><div style="margin-top:auto"><a class="btn" href="#courses">See my courses</a></div></div>
+<div class="card stackv">${badge('Spring 2027 fees',b>0?'ne':'ok')}<p class="big">${b>0?money(b)+' due Jan 4':'All paid'}</p><p class="mut sm">Tuition and fees for ${st.reg.length*3} registered credits.</p><div style="margin-top:auto"><a class="btn" href="#account">${b>0?'Pay or view account':'View account'}</a></div></div></div>
+${todo()}<div class="row">${badge('No holds on your record','ok')}${badge('Registration open since Nov 17, 7:00 AM','info')}</div>
+<section class="card"><div class="hd" style="align-items:center"><h2>Class cancellations</h2>${badge('None today','ok')}</div>${st.reg.includes(10098)?`<div class="li" style="border-top:1px solid var(--row);margin-top:12px"><div class="grow"><b>AHIS 1212 · Visual Culture II</b><div class="sm mut">Cancelled Wed, Jan 13 · instructor away · posted Dec 4</div></div>${badge('Upcoming','warn')}</div>`:'<p class="sm mut" style="margin-top:8px">No upcoming cancellations for your courses.</p>'}</section>
+<section class="card"><div class="hd" style="align-items:center"><h2>Spring 2027 · Jan 6 – Apr 12</h2><a href="#timetable" style="font-weight:600">Open timetable →</a></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Course</th><th>When</th><th>Room</th><th>Status</th></tr></thead><tbody>
+${rows.map(([c,s])=>`<tr><td><b>${c.code}</b> · ${c.title}</td><td style="white-space:nowrap">${when(c)}</td><td>${c.room}</td><td>${s}</td></tr>`).join('')}</tbody></table></div></section>`}
+
+function todo(){const t=[];
+ if(st.reg.includes(10895)&&!st.waiver)t.push(`<div class="li"><div class="grow"><b>Sign the studio safety waiver for FINA 1161</b><div class="sm mut">Required before your first sculpture class on Jan 7.</div></div><button class="btn pri" data-a="waiver">Review &amp; sign</button></div>`);
+ Object.entries(st.ovr).filter(([,v])=>v==='pending').forEach(([k])=>t.push(`<div class="li"><div class="grow"><b>Override requested for ${byCrn(+k).code}</b><div class="sm mut">The department usually replies within 1 business day.</div></div>${badge('Waiting','ne')}</div>`));
+ return t.length?`<section class="card"><div class="hd" style="align-items:center"><h2>To do</h2>${badge(t.length+' item'+(t.length>1?'s':''),'warn')}</div><div class="list" style="margin-top:6px">${t.join('')}</div></section>`:''}
+function courses(){const off=st.term==='f';
+return `<div class="hd"><div><h1>My courses</h1><p class="sub">Everything for the term on one page.</p></div><div class="tabs" role="group" aria-label="Term"><button aria-pressed="${!off}" data-a="term" data-v="s">Spring 2027</button><button aria-pressed="${off}" data-a="term" data-v="f">Fall 2026</button></div></div>
+${off?`<section class="card"><div class="hd"><h2>Fall 2026 · in progress</h2><span class="mut sm">Last day to withdraw: Dec 7 (sample)</span></div><p class="sm mut" style="margin-top:6px">Withdrawing gives a W on your transcript. It doesn’t affect your GPA, and there’s no refund.</p><div class="list" style="margin-top:6px">${FALL.map(c=>{const w=st.fallW.includes(c.crn);return `<div class="li"><div class="grow"><b>${c.code}</b> ${c.title}<div class="sm mut">${when(c)} · Room ${c.room}</div></div>${w?badge('Withdrawn (W)','ne'):badge('In progress','info')+`<button class="btn" data-a="withdraw" data-v="${c.crn}">Withdraw</button>`}</div>`}).join('')}</div></section>`:`
+<section class="card"><div class="hd"><h2>Registered</h2><span class="mut sm">${st.reg.length} courses · ${st.reg.length*3} credits</span></div><div class="list">
+${st.reg.map(byCrn).map(c=>`<div class="li"><div class="grow"><div class="row" style="gap:8px"><b>${c.code}</b> ${c.title} ${badge('Registered','ok')}</div><p class="sm mut">${when(c)} · Room ${c.room} · ${c.ins} · CRN ${c.crn}</p></div><button class="btn" data-a="drop" data-v="${c.crn}">Drop</button></div>`).join('')||'<p class="mut" style="padding:14px 0">No courses yet. <a href="#search">Find courses</a></p>'}</div></section>
+<section class="card"><div class="hd"><h2>Waitlisted</h2><span class="mut sm">Offers go out every day, including weekends</span></div><div class="list" style="margin-top:8px">
+${st.wl.map(w=>{const c=byCrn(w.crn);return w.pos===0?`<div class="li offer"><div class="pos" style="color:var(--accT)"><b>✓</b><span>seat</span></div><div class="grow"><div class="row" style="gap:8px"><b>${c.code}</b> ${c.title} ${badge('Seat offered','warn')}</div><p class="sm mut">${when(c)} · Room ${c.room} · CRN ${c.crn}</p><p class="sm" style="color:var(--accD);font-weight:600">Register by Sun, Dec 6 at 7:13 PM or the seat goes to the next person.</p></div><button class="btn pri" data-a="accept" data-v="${c.crn}">Register now</button></div>`
+:`<div class="li"><div class="pos"><b>${w.pos}</b><span>in line</span></div><div class="grow"><div class="row" style="gap:8px"><b>${c.code}</b> ${c.title} ${badge('Waitlisted','ne')}</div><p class="sm mut">${when(c)} · Room ${c.room} · CRN ${c.crn}</p></div><button class="btn" data-a="leave" data-v="${c.crn}">Leave waitlist</button></div>`}).join('')||'<p class="mut" style="padding:14px 0">You’re not on any waitlists.</p>'}</div></section>`}
+<div class="row"><a class="btn" href="#documents">Enrollment letter</a><button class="btn" data-a="demo" data-v="Your textbook list would open here.">Find my textbooks</button><button class="btn" data-a="demo" data-v="A calendar file would download here.">Add to my calendar</button></div>`}
+
+const CLOSED={'2027-02-15':'Family Day','2027-02-16':'Reading break','2027-02-17':'Reading break','2027-02-18':'Reading break','2027-02-19':'Reading break','2027-04-02':'Good Friday','2027-04-05':'Easter Monday'};
+const dayOf=(w,d)=>new Date(2027,0,4+(w-1)*7+(d-1));
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const md=x=>x.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+const TONE={'--acc':['--accS','--accD'],'--bl':['--blS','--bl'],'--ok':['--okS','--ok'],'--pu':['--puS','--pu']};
+function timetable(){const w=st.week,H=48,S0=480,hrs=11,fall=st.tt==='f';
+const items=fall?FALL.map(c=>({c})):[...st.reg.map(n=>({c:byCrn(n)})),...st.wl.map(x=>({c:byCrn(x.crn),dash:x.pos===0?'Seat offered':'Waitlist #'+x.pos})),...st.cart.map(n=>({c:byCrn(n),dash:'In cart'}))];
+const cols=[1,2,3,4,5].map(d=>{const dt=dayOf(w,d),cl=!fall&&CLOSED[iso(dt)];
+ return `<div class="col" style="height:${hrs*H}px">${cl?`<div class="closed">College closed<br>${cl}</div>`:items.filter(i=>i.c.days.includes(d)).map(({c,dash})=>{const[bg,fg]=TONE[c.c];return `<div class="cls ${dash?'dash':''}" style="top:${(c.s-S0)/60*H+2}px;height:${(c.e-c.s)/60*H-4}px;background:var(${bg});color:var(${fg})"><b>${c.code}</b>${c.title}<br>${c.room}${dash?`<br><strong>${dash}</strong>`:''}</div>`}).join('')}</div>`}).join('');
+return `<div class="hd"><div><h1>Timetable</h1><p class="sub">${fall?'Fall 2026 · Sep 8 – Dec 5 · your regular week':'Spring 2027 · Jan 6 – Apr 12 · 15 weeks'}</p></div><div class="row">${tabs('tt',[['s','Spring 2027'],['f','Fall 2026']])}<button class="btn" data-a="demo" data-v="A calendar file would download here.">Add to my calendar</button></div></div>
+${fall?'':`<div class="row"><button class="btn" data-a="wk" data-v="-1" aria-label="Previous week" ${w<=1?'disabled':''}>←</button><b style="font-size:18px">Week ${w} of 15 · ${md(dayOf(w,1))} – ${md(dayOf(w,5))}</b><button class="btn" data-a="wk" data-v="1" aria-label="Next week" ${w>=15?'disabled':''}>→</button><button class="chip" data-a="wk" data-v="0">Jump to week 7 (reading break)</button></div>`}
+<section class="card" style="padding:18px"><div class="scroll"><div class="tt"><div></div>${[1,2,3,4,5].map(d=>`<div class="dh">${D[d]}<small>${fall?'':md(dayOf(w,d))}</small></div>`).join('')}
+<div class="hrs" style="height:${hrs*H}px">${Array.from({length:hrs},(_,i)=>`<span style="top:${i*H}px">${(8+i)%12||12} ${8+i<12?'am':'pm'}</span>`).join('')}</div>${cols}</div></div>
+<p class="sm mut" style="margin-top:12px">Solid = registered. Dashed = waitlisted, offered or in your cart, not in your schedule yet.</p></section>
+${fall?'':`<div class="grid3"><section class="card"><h2>College closed · no classes</h2><div class="list sm" style="margin-top:10px">${[['Feb 15','Family Day'],['Feb 16 – 19','Reading break'],['Apr 2','Good Friday'],['Apr 5','Easter Monday']].map(([a,b])=>`<div class="li" style="padding:9px 0;justify-content:space-between"><b>${a}</b><span class="mut">${b}</span></div>`).join('')}</div></section>
+<section class="card"><h2>Final exams</h2><div class="list sm" style="margin-top:10px">${st.reg.map(byCrn).map(c=>`<div class="li" style="padding:9px 0;justify-content:space-between"><b>${c.code}</b><span class="mut">${c.code.startsWith('AHIS')?'Apr 16 · 2:30 PM · '+c.room:'Studio review · Apr 12'}</span></div>`).join('')}</div></section></div>`}`}
+
+function results(){const q=st.q.trim().toLowerCase(),codes=[...new Set(CAT.map(c=>c.code))];
+const list=codes.map(code=>CAT.filter(c=>c.code===code)).filter(secs=>{const c=secs[0];
+ if(q&&!(c.code+' '+c.title+' '+secs.map(s=>s.ins).join(' ')).toLowerCase().includes(q))return false;
+ if(st.subj!=='All'&&!c.code.startsWith(st.subj))return false;
+ if(st.f.open&&!secs.some(s=>s.seats>0))return false;
+ if(st.f.fits&&!secs.some(s=>!clashIn(s,st.reg)))return false;
+ if(st.f.morn&&!secs.some(s=>s.s<720))return false;if(st.f.upd&&!secs.some(s=>s.upd))return false;return true});
+if(!list.length)return `<div class="card mut">No courses match. Try fewer filters.</div>`;
+return list.map(secs=>{const c=secs[0],open=secs.reduce((a,s)=>a+s.seats,0),inC=secs.some(s=>st.cart.includes(s.crn)),inR=secs.some(s=>st.reg.includes(s.crn));
+ return `<button class="res" style="--c:var(${c.c})" data-a="sel" data-v="${c.code}" aria-pressed="${st.sel===c.code}"><div class="grow"><div><b>${c.code}</b> ${c.title} ${secs.find(s=>s.upd)?badge(secs.find(s=>s.upd).upd,'info'):''}</div><div class="sm mut">3 credits · ${secs.length} section${secs.length>1?'s':''} · ${secs.map(when).join(' or ')}</div></div>${inR?badge('Registered','ok'):inC?badge('In cart','ok'):open?badge(open+' seats',open<4?'warn':'ok'):badge('Full','ne')}</button>`}).join('')}
+function search(){const secs=CAT.filter(c=>c.code===st.sel),c=secs[0];
+return `<div class="hd"><div><h1>Find courses</h1><p class="sub">Spring 2027 · sample catalog</p></div><a class="btn pri" href="#review" ${st.cart.length?'':'aria-disabled="true" style="opacity:.5;pointer-events:none"'}>Review cart (${st.cart.length}) →</a></div>
+<div class="row" style="align-items:stretch"><label class="sbar" style="flex:1 1 320px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="mut" style="position:absolute;left:-9999px">Search courses</span><input id="q" type="search" placeholder="Course code, title or instructor" value="${esc(st.q)}" data-in="q"></label>
+<select data-in="subj" aria-label="Subject" style="flex:0 1 180px">${['All','FINA','AHIS','ENGL','PHIL','CRWR'].map(s=>`<option ${st.subj===s?'selected':''}>${s}</option>`).join('')}</select></div>
+<div class="row">${[['open','Open seats'],['fits','Fits my timetable'],['morn','Mornings'],['upd','New & changed']].map(([k,l])=>`<button class="chip" data-a="flt" data-v="${k}" aria-pressed="${st.f[k]}">${st.f[k]?'✓ ':''}${l}</button>`).join('')}</div>
+<div class="cols"><div class="stackv" id="results">${results()}</div>
+${c?`<aside class="card stackv" style="gap:14px"><div class="row">${c.pre&&st.ovr[c.crn]!=='ok'?badge('Needs '+c.pre+' (in progress)','warn'):badge(c.pre?'Override approved':'Prerequisites met','ok')}${badge('Counts toward diploma','info')}${c.upd?badge(c.upd+' after registration opened','info'):''}</div><div><p style="color:var(--accT);font-weight:700">${c.code}</p><h2 style="font-size:24px">${c.title}</h2></div><p class="mut">${c.desc}</p><h3>Sections</h3>
+${secs.map(s=>{const inR=st.reg.includes(s.crn),inC=st.cart.includes(s.crn),w=wlOf(s.crn),clash=!inR&&clashIn(s,[...st.reg,...st.cart]),pct=Math.round((s.cap-s.seats)/s.cap*100);
+ const btn=inR?badge('Registered','ok'):s.pre&&st.ovr[s.crn]==='pending'?badge('Override requested','ne'):s.pre&&st.ovr[s.crn]!=='ok'?`<button class="btn" data-a="ovr" data-v="${s.crn}">Request override</button>`:inC?`<button class="btn ok" data-a="cart" data-v="${s.crn}">✓ In cart</button>`:w?badge(w.pos?'On waitlist #'+w.pos:'Seat offered','ne'):s.seats?`<button class="btn" data-a="cart" data-v="${s.crn}">+ Add to cart</button>`:`<button class="btn" data-a="join" data-v="${s.crn}">Join waitlist</button>`;
+ return `<div class="sec ${inC||inR?'in':''}"><div class="row" style="justify-content:space-between"><div><b>${when(s)}</b><div class="sm mut">Sec ${s.sec} · ${s.room} · ${s.ins} · CRN ${s.crn}</div></div>${btn}</div><div class="meter"><i style="width:${pct}%;background:var(${s.seats<4?'--acc':'--ok'})"></i></div><div class="sm mut">${s.seats?s.seats+' of '+s.cap+' seats open':'Full · '+(s.wl||0)+' on waitlist'}</div>${clash?`<p class="sm" style="color:var(--accD);font-weight:600;margin-top:6px">Clashes with ${clash.code} (${when(clash)})</p>`:''}</div>`}).join('')}</aside>`:''}</div>`}
+
+function review(){const drops=st.drops,after=[...st.reg.filter(n=>!drops.includes(n)),...st.cart],cr0=st.reg.length*3,cr1=after.length*3;
+const clashes=[];after.forEach((a,i)=>after.slice(i+1).forEach(b=>{if(overlap(byCrn(a),byCrn(b)))clashes.push([byCrn(a),byCrn(b)])}));
+const ok=!clashes.length&&cr1<=18&&(st.cart.length||drops.length),delta=(cr1-cr0)*PER;
+const chk=(good,t)=>`<div class="row" style="gap:10px"><span class="badge ${good?'b-ok':'b-warn'}" style="width:26px;height:26px;padding:0;display:grid;place-items:center">${good?'✓':'!'}</span><span style="font-weight:500">${t}</span></div>`;
+return `<a href="#search" style="font-weight:600">← Back to search</a><div><h1>Review your changes</h1><p class="sub mut" style="margin-top:6px">Nothing is final until you confirm.</p></div>
+<div class="cols"><div class="stackv" style="gap:16px">
+<section class="card"><div class="row"><h2>Adding</h2>${badge('+'+st.cart.length*3+' credits','ok')}</div><div class="list" style="margin-top:8px">${st.cart.map(byCrn).map(c=>`<div class="li"><div class="grow"><b>${c.code}</b> ${c.title}<p class="sm mut">Sec ${c.sec} · ${when(c)} · ${c.room} · CRN ${c.crn}</p></div><button class="btn" data-a="cart" data-v="${c.crn}">Remove</button></div>`).join('')||'<p class="mut li">Nothing in your cart. <a href="#search">Find courses</a></p>'}</div></section>
+<section class="card"><div class="row"><h2>Dropping</h2>${badge(drops.length?drops.length+' course'+(drops.length>1?'s':''):'None','ne')}</div><p class="sm mut" style="margin-top:6px">Full refund until ${DEADLINE}. After that you get a W on your transcript.</p><div class="list" style="margin-top:6px">${st.reg.map(byCrn).map(c=>`<label class="li" style="cursor:pointer"><input type="checkbox" data-a="tdrop" data-v="${c.crn}" ${drops.includes(c.crn)?'checked':''} style="width:22px;min-height:22px;accent-color:var(--acc)"><span class="grow"><b>${c.code}</b> ${c.title}<span class="sm mut" style="display:block">${when(c)}</span></span></label>`).join('')}</div></section>
+<section class="card"><h2>Your week after this change</h2><div class="wk" style="margin-top:12px">${[1,2,3,4,5].map(d=>`<div><b class="sm mut">${D[d]}</b>${after.map(byCrn).filter(c=>c.days.includes(d)).sort((a,b)=>a.s-b.s).map(c=>{const[bg,fg]=TONE[c.c];return `<div class="k ${st.cart.includes(c.crn)?'new':''}" style="background:var(${bg});color:var(${fg})"><b>${c.code}</b><br>${hm(c.s)}${st.cart.includes(c.crn)?' · new':''}</div>`}).join('')}</div>`).join('')}</div></section></div>
+<aside class="card stackv" style="gap:12px"><h2>Checks</h2>${clashes.length?clashes.map(([a,b])=>chk(false,`${a.code} clashes with ${b.code}`)).join(''):chk(true,'No time conflicts')}${chk(true,'Prerequisites met')}${chk(true,'No holds on your record')}${chk(cr1<=18,cr1<=18?'Under the 18-credit limit':'Over the 18-credit limit')}
+<hr style="border:0;border-top:1px solid var(--row);width:100%"><div class="row" style="justify-content:space-between"><span class="mut">Credits</span><b>${cr0} → ${cr1}</b></div><div class="row" style="justify-content:space-between"><span class="mut">Tuition change</span><b>${delta>=0?'+':''}${money(delta)}</b></div><div class="row" style="justify-content:space-between"><b>New balance</b><b>${money(bal()+delta)}</b></div>
+<button class="btn pri wide" data-a="confirm" ${ok?'':'disabled'}>Confirm registration</button><p class="sm mut">${ok?'Due Jan 4. You can pay now or later from Account.':'Fix the items marked ! to continue.'}</p></aside></div>`}
+
+function done(){const L=st.last;if(!L)return search();const cols=['#E35205','#F4B740','#1E5A36','#1D3F75','#4B2D7F'];
+return `<div class="done">${Array.from({length:36},(_,i)=>`<i class="conf" aria-hidden="true" style="left:${(i*37)%100}%;background:${cols[i%5]};animation-delay:${(i%9)*0.12}s;${i%3?'':'border-radius:50%;height:12px;width:12px'}"></i>`).join('')}
+<div class="card stackv" style="max-width:520px;width:100%;text-align:center;align-items:center;gap:14px;padding:40px;box-shadow:0 20px 48px #3a1a0018"><div class="check"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<h1>You’re all set!</h1><p class="mut">${L.add.length?L.add.length+' course'+(L.add.length>1?'s':'')+' added':''}${L.add.length&&L.drop.length?' and ':''}${L.drop.length?L.drop.length+' dropped':''}. Confirmation sent to your college email.</p>
+<div class="stackv" style="width:100%;background:var(--bg);border-radius:14px;padding:16px;text-align:left">${L.add.map(byCrn).map(c=>`<div class="row" style="justify-content:space-between"><b>${c.code} · ${c.title}</b><span class="sm mut">Added</span></div>`).join('')}${L.drop.map(byCrn).map(c=>`<div class="row" style="justify-content:space-between"><b>${c.code} · ${c.title}</b><span class="sm mut">Dropped</span></div>`).join('')}</div>
+<div class="row">${badge(st.reg.length*3+' credits','ok')}${badge('No conflicts','ok')}</div><div class="row"><a class="btn pri" href="#timetable">See my timetable</a><a class="btn" href="#account">Pay ${money(bal())}</a></div></div></div>`}
+
+function account(){if(st.acct==='f')return `<div class="hd"><div><h1>Account</h1><p class="sub">What you owe, why, and when.</p></div>${tabs('acct',[['s','Spring 2027'],['f','Fall 2026']])}</div>
+<div class="cols"><div class="hero"><p style="color:#CFCAC0;font-weight:600">Fall 2026 balance</p><div class="amt">$0.00</div><div class="row"><span style="font-weight:500">Paid in full on Aug 26, 2026</span>${badge('Paid','ok')}</div></div>
+<section class="card stackv"><h2>Fall 2026 charges</h2>${[['Tuition · 15 credits',15*PER],['U-Pass BC · Sep–Dec',119],['Student union',42.40]].map(([l,v])=>`<div class="row" style="justify-content:space-between"><span>${l}</span><b>${money(v)}</b></div>`).join('')}<div class="row" style="justify-content:space-between;border-top:2px solid var(--ink);padding-top:10px"><b>Paid</b><b style="color:var(--ok)">${money(FALLCH)}</b></div></section></div>`;
+const b=bal(),t=st.reg.length*3*PER,parts=[[t,'--acc','Tuition · '+st.reg.length*3+' credits'],[119,'--bl','U-Pass BC · Jan–Apr'],[42.40,'--mut','Student union']],tot=charges();
+const hist=[...st.pays.map(p=>[p.date,'Payment received · thank you',-p.amt]).reverse(),['Dec 4, 2026','Spring 2027 tuition & fees',tot],['Aug 26, 2026','Payment received · thank you',-FALLCH],['Aug 1, 2026','Fall 2026 tuition & fees',FALLCH],['Jun 2, 2026','Commitment fee · applied to Fall tuition',0]];
+return `<div class="hd"><div><h1>Account</h1><p class="sub">What you owe, why, and when.</p></div>${tabs('acct',[['s','Spring 2027'],['f','Fall 2026']])}</div>
+<div class="cols"><div class="hero"><p style="color:#CFCAC0;font-weight:600">${b>0?'Balance due':'Balance'}</p><div class="amt">${money(Math.max(b,0))}</div>
+<div class="row"><span style="font-weight:500">${b>0?'Due Mon, Jan 4':'Nothing owing for Spring 2027'}</span>${b>0?'<span class="badge" style="background:var(--sun);color:#1C1B19">30 days left</span>':badge('Paid','ok')}</div>
+<div class="row" style="margin-top:18px"><button class="btn pri" data-a="pay" ${b>0?'':'disabled'}>Pay now</button><button class="btn" data-a="plan" style="background:transparent;color:#fff;border-color:#8C877D">${st.plan?'Hide payment plan':'Split into 3 payments'}</button></div>
+${st.plan&&b>0?`<div class="stackv" style="margin-top:16px;background:#ffffff14;border-radius:12px;padding:14px">${['Jan 4','Feb 1','Mar 1'].map(d=>`<div class="row" style="justify-content:space-between"><span>${d}</span><b>${money(b/3)}</b></div>`).join('')}<p class="sm" style="color:#CFCAC0">Demo: a plan like this would be set up once and paid automatically.</p></div>`:''}</div>
+<section class="card stackv"><h2>Where it goes</h2><div class="stk">${parts.map(([v,c])=>`<i style="flex:${v};background:var(${c})"></i>`).join('')}</div>${parts.map(([v,c,l])=>`<div class="row" style="justify-content:space-between"><span><span class="dot" style="background:var(${c})"></span>${l}</span><b>${money(v)}</b></div>`).join('')}<div class="row" style="justify-content:space-between;border-top:2px solid var(--ink);padding-top:10px"><b>Total charged</b><b>${money(tot)}</b></div>${paid()?`<div class="row" style="justify-content:space-between"><span class="mut">Paid</span><b style="color:var(--ok)">${money(-paid())}</b></div>`:''}</section></div>
+<div class="grid3">${[['Online banking','Add Langara as a payee with your student number. Takes 2–3 business days.','No fee','ok'],['Card or international','Pay by card or from another country through the college’s payment partner.','Fees may apply','ne'],['Payment plan','Pay in 3 parts: Jan 4, Feb 1 and Mar 1. Set it up once.','Recommended','info']].map(([a,b2,c,k])=>`<div class="card stackv"><h3>${a}</h3><p class="sm mut">${b2}</p><div>${badge(c,k)}</div></div>`).join('')}</div>
+<section class="card"><div class="hd" style="align-items:center"><h2>History</h2><button class="linkbtn" data-a="demo" data-v="Your statement PDF would download here.">Download statement →</button></div><div class="list" style="margin-top:8px">${hist.map(([d,t2,a])=>`<div class="li"><span class="mut sm" style="width:120px">${d}</span><span class="grow" style="font-weight:500">${t2}</span><b style="color:${a<0?'var(--ok)':'inherit'};white-space:nowrap">${a?(a<0?'−':'+')+money(Math.abs(a)):'Paid'}</b></div>`).join('')}</div></section>`}
+
+function records(){const req=[['Studio foundation courses','15 / 30 credits','In progress','warn'],['Art history',(st.reg.filter(n=>byCrn(n).code.startsWith('AHIS')).length*3)+' / 9 credits registered','In progress','warn'],['Electives','0 / 21 credits','Not started','ne'],['Holds','None','Clear','ok']];
+return `<div class="hd"><div><h1>Records</h1><p class="sub">Transcript, graduation progress and test scores together.</p></div><div class="row"><button class="btn pri" data-a="demo" data-v="Your unofficial transcript PDF would download here.">Unofficial transcript (PDF)</button><a class="btn" href="#documents">Order official copy</a></div></div>
+<div class="grid3"><div class="card"><p class="sm mut" style="font-weight:600">Program</p><p class="big" style="font-size:26px">Diploma: Fine Arts</p><p class="sm mut">Term 2</p></div>
+<div class="card"><p class="sm mut" style="font-weight:600">Credits</p><p class="big" style="font-size:26px">15 / 60 in progress</p><div class="meter"><i style="width:25%;background:var(--acc)"></i></div><p class="sm mut">Counted when Fall grades post · ${st.reg.length*3} more registered for Spring</p></div>
+<div class="card"><p class="sm mut" style="font-weight:600">GPA</p><p class="big" style="font-size:26px">—</p><p class="sm mut">First grades post in January</p></div></div>
+<div class="cols"><section class="card"><h2>Transcript</h2>
+<h3 class="mut" style="margin:16px 0 4px">Fall 2026 · in progress</h3><div class="scroll"><table><tbody>${FALL.map(c=>`<tr><td><b>${c.code}</b></td><td>${c.title}</td><td>3.0</td><td>${st.fallW.includes(c.crn)?badge('W · withdrawn','ne'):badge('In progress','info')}</td></tr>`).join('')}</tbody></table></div>
+<h3 class="mut" style="margin:20px 0 4px">Spring 2027 · registered</h3><div class="scroll"><table><tbody>${st.reg.map(byCrn).map(c=>`<tr><td><b>${c.code}</b></td><td>${c.title}</td><td>3.0</td><td>${badge('Registered','ok')}</td></tr>`).join('')}</tbody></table></div></section>
+<div class="stackv" style="gap:16px"><section class="card"><h2>Graduation progress</h2><div class="list" style="margin-top:8px">${req.map(([a,b,c,k])=>`<div class="li" style="padding:11px 0"><div class="grow"><b class="sm">${a}</b><div class="sm mut">${b}</div></div>${badge(c,k)}</div>`).join('')}</div></section>
+<section class="card"><h2>Approvals & requirements</h2><div class="list" style="margin-top:8px">${[['Holds','None on your record','Clear','ok'],['Studio safety waiver · FINA 1161',st.waiver?'Signed':'Needed before Jan 7',st.waiver?'Signed':'To do',st.waiver?'ok':'warn'],['Registration overrides',Object.keys(st.ovr).map(k=>byCrn(+k).code+(st.ovr[k]==='ok'?' · approved':' · requested')).join(', ')||'None',Object.keys(st.ovr).length?'Active':'None',Object.keys(st.ovr).length?'info':'ne'],['Arts & Science program update','Only for Arts & Science students','Not needed','ne'],['Commitment fee','Paid Jun 2, 2026','Paid','ok']].map(([a,b,c,k])=>`<div class="li" style="padding:11px 0"><div class="grow"><b class="sm">${a}</b><div class="sm mut">${esc(b)}</div></div>${badge(c,k)}</div>`).join('')}</div>${st.reg.includes(10895)&&!st.waiver?'<button class="btn" data-a="waiver" style="margin-top:10px">Sign waiver</button>':''}</section>
+<section class="card"><h2>Prerequisites & test scores</h2><div class="li" style="padding-bottom:0"><div class="grow"><b class="sm">English proficiency test</b><div class="sm mut">Sample score · May 2026</div></div>${badge('Requirement met','ok')}</div></section></div></div>`}
+
+function documents(){const types=['Enrollment only','+ Terms attended','+ Credentials','+ Both'];
+const card=(t,b,x,btn)=>`<section class="card stackv" style="gap:12px"><h2>${t}</h2><p class="mut sm">${b}</p>${x||''}<div class="row" style="margin-top:4px">${btn}</div></section>`;
+return `<div><h1>Documents</h1><p class="sub mut" style="margin-top:6px">Every letter, transcript and tax form in one place. Downloads work in any browser.</p></div>
+<div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+${card('Unofficial transcript','All terms, including courses in progress. Not valid where an official copy is required.','',`<button class="btn pri" data-a="demo" data-v="Your transcript PDF would download here.">Download PDF</button>`)}
+${card('Enrollment verification letter','For banks, visas, insurance or student loans.',`<p class="sm" style="font-weight:600">Letter type</p><div class="row" style="gap:8px">${types.map((s,i)=>`<button class="chip" data-a="letter" data-v="${i}" aria-pressed="${st.letter===i}">${s}</button>`).join('')}</div>`,`<button class="btn pri" data-a="demo" data-v="Letter (${types[st.letter]}) would download here.">Create letter</button>`)}
+${card('Official transcripts','Ordering pauses 9 PM – 1 AM, during winter closure and the closed registration period.',`<div class="li" style="border-top:1px solid var(--row)"><span class="grow mut">No orders yet</span>${badge('—','ne')}</div>`,`<button class="btn" data-a="demo" data-v="The official transcript order form would open here.">Order a transcript</button>`)}
+${card('Tax forms','Tuition (T2202), Québec RL-8 and U-Pass records.',`<div class="list">${[['T2202 · 2026','Ready by Feb 28, 2027',0],['T2202 · 2025','Federal tuition certificate',1],['Relevé 8 · 2025','For students who lived in Québec',1],['U-Pass receipts · 2015–2017','The CRA transit credit ended in 2017',1],['U-Pass receipts · before 2015','Older records',1]].map(([a,b,ok])=>`<div class="li" style="padding:10px 0"><div class="grow"><b class="sm">${a}</b><div class="sm mut">${b}</div></div>${ok?`<button class="btn" data-a="demo" data-v="${a} would download here.">Download</button>`:badge('Coming','ne')}</div>`).join('')}</div>`,'')}</div>`}
+
+function profile(){const kv=(k,v,f)=>`<div class="li"><span class="mut sm" style="width:160px;font-weight:500">${k}</span><span class="grow">${esc(v)}</span>${f?`<button class="btn" data-a="edit" data-v="${f}">Edit</button>`:''}</div>`;
+return `<div><h1>Profile</h1><p class="sub mut" style="margin-top:6px">Your details, email and college computer account.</p></div>
+<div class="cols"><div class="stackv" style="gap:16px"><section class="card"><h2>Personal information</h2><div class="list" style="margin-top:8px">${kv('Name','June')}${kv('Preferred name',st.pref,'pref')}${kv('Date of birth','Hidden for privacy')}${kv('Address',st.addr,'addr')}${kv('Phone',st.phone,'phone')}</div></section>
+<section class="card"><h2>Email</h2><div class="list" style="margin-top:8px"><div class="li"><span class="mut sm" style="width:160px;font-weight:500">College email</span><span class="grow">june00@mylangara.ca</span>${badge('Main contact · can’t change','ne')}</div><div class="li"><span class="mut sm" style="width:160px;font-weight:500">Personal email</span><span class="grow">june@example.com</span>${badge('Preferred','ok')}</div></div></section></div>
+<div class="stackv" style="gap:16px"><section class="card stackv"><h2>Computer account (CUID)</h2><div>${badge('Active','ok')}</div><p class="sm mut">Stays active for 365 days after your last registered course. Check your personal email before resetting.</p><div class="row"><button class="btn" data-a="demo" data-v="A reset link would be emailed to your personal address.">Reset password</button><button class="btn" data-a="demo" data-v="Your account is already active. New students activate here on their first day.">Activate account</button></div></section>
+<section class="card stackv"><h2>Contact the Registrar</h2><p style="font-weight:600">geninfo@langara.ca<br>604-323-5241</p><p class="sm mut">Replaces the old “Contact Us” messages, which are no longer answered.</p></section>
+<section class="card stackv"><h2>Admissions</h2><p class="sm mut">Want to switch programs? Talk to an advisor.</p><div><button class="btn" data-a="demo" data-v="Your application status would show here.">Application status</button></div></section></div></div>`}
+
+function cs(){const mine=CS.filter(c=>st.cs.includes(c.id)),due=mine.reduce((a,c)=>a+c.fee,0)-st.csPaid;
+return `<div><h1>Continuing Studies</h1><p class="sub mut" style="margin-top:6px">Part-time and evening courses. Registered and billed separately from Regular Studies.</p></div>
+<div class="cols"><div class="stackv" style="gap:16px"><section class="card"><h2>My Continuing Studies courses</h2><div class="list" style="margin-top:8px">${mine.map(c=>`<div class="li"><div class="grow"><b>${c.code}</b> ${c.title}<div class="sm mut">${c.when}</div></div>${badge('Registered','ok')}<button class="btn" data-a="cswd" data-v="${c.id}">Withdraw</button></div>`).join('')||'<p class="mut li">None yet. Browse below.</p>'}</div></section>
+<section class="card"><h2>Browse courses</h2><p class="sm mut" style="margin-top:4px">Sample courses</p><div class="list" style="margin-top:6px">${CS.filter(c=>!st.cs.includes(c.id)).map(c=>`<div class="li"><div class="grow"><b>${c.code}</b> ${c.title}<div class="sm mut">${c.when} · ${money(c.fee)}</div></div>${c.full?`<button class="btn" data-a="demo" data-v="You’d join the waitlist for ${c.code}.">Join waitlist</button>`:`<button class="btn pri" data-a="csreg" data-v="${c.id}">Register</button>`}</div>`).join('')}</div></section></div>
+<div class="stackv" style="gap:16px"><section class="card stackv"><h2>Balance</h2><p class="big">${money(Math.max(due,0))}</p><p class="sm mut">${due>0?'Due when you register.':'Nothing owing.'}</p><div><button class="btn pri" data-a="cspay" ${due>0?'':'disabled'}>Pay (demo)</button></div></section>
+<section class="card"><h2>Records</h2><div class="list" style="margin-top:6px">${[['Holds','None','ok'],['Prerequisite overrides','None','ne']].map(([a,b,k])=>`<div class="li" style="padding:10px 0"><span class="grow sm"><b>${a}</b></span>${badge(b,k)}</div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn" data-a="demo" data-v="Your Continuing Studies enrollment letter would download here.">Enrollment letter</button><button class="btn" data-a="demo" data-v="Your unofficial transcript would download here.">Transcript</button></div></section></div></div>`}
+const VIEWS={cs,home,courses,timetable,search,review,done,account,records,documents,profile};
+function render(){const r=location.hash.slice(1);
+ if(!st.in){$('#app').innerHTML=login();return}
+ const v=VIEWS[r]?r:'home';$('#app').innerHTML=shell(v,VIEWS[v]());
+ if(render.last!==v){scrollTo(0,0);$('#main')?.focus({preventScroll:true})}render.last=v}
+
+/* ---------- actions ---------- */
+const A={
+ logout(){st.in=false;save();location.hash='';render()},
+ reset(){dialog('<h2>Reset the demo?</h2><p class="mut">Courses, cart, payments and edits go back to the start.</p>',()=>{st=JSON.parse(JSON.stringify(INIT));st.in=true},'Reset')},
+ close(){$('#dlg').close()},
+ signin(){st.in=true;save();location.hash='home';render();return 1},
+ dlgok(){const f=$('#dform');if(!f.reportValidity())return 1;const fd=new FormData(f);$('#dlg').close();dlgOk&&dlgOk(fd);save();render();return 1},
+ demo(v){toast('Demo: '+v)},
+ term(v){st.term=v},
+ accept(v){v=+v;if(!st.cart.includes(v))st.cart.push(v);save();go('review');return 1},
+ leave(v){const c=byCrn(+v);dialog(`<h2>Leave the waitlist for ${c.code}?</h2><p class="mut">You’ll lose your place in line.</p>`,()=>{st.wl=st.wl.filter(w=>w.crn!==+v);toast('Left the waitlist for '+c.code)},'Leave waitlist');return 1},
+ drop(v){const c=byCrn(+v);dialog(`<h2>Drop ${c.code}?</h2><p class="mut">${c.title}. Before ${DEADLINE} you get a full refund of ${money(3*PER)} and nothing shows on your transcript.</p>`,()=>{st.reg=st.reg.filter(n=>n!==+v);toast(c.code+' dropped. Your balance is updated.')},'Drop course');return 1},
+ wk(v){st.week=+v===0?7:Math.min(15,Math.max(1,st.week+ +v))},
+ sel(v){st.sel=v},
+ flt(v){st.f[v]=!st.f[v]},
+ cart(v){v=+v;const i=st.cart.indexOf(v),c=byCrn(v);if(i>=0){st.cart.splice(i,1);toast(c.code+' removed from cart')}else{st.cart.push(v);toast(c.code+' added to cart')}},
+ join(v){const c=byCrn(+v);st.wl.push({crn:+v,pos:(c.wl||0)+1});toast('You’re #'+((c.wl||0)+1)+' on the waitlist for '+c.code)},
+ tdrop(v){v=+v;st.drops=st.drops.includes(v)?st.drops.filter(n=>n!==v):[...st.drops,v]},
+ confirm(){const add=[...st.cart],drop=[...st.drops];st.reg=[...st.reg.filter(n=>!drop.includes(n)),...add];st.wl=st.wl.filter(w=>!add.includes(w.crn));st.cart=[];st.drops=[];st.last={add,drop};save();go('done');return 1},
+ pay(){const b=bal();dialog(`<h2>Make a payment</h2><p class="mut sm">Demo only. No real money moves and no card details are asked for.</p><label class="f">Amount<input name="amt" type="number" min="1" max="${b}" step="0.01" value="${b.toFixed(2)}" required></label>`,fd=>{const a=Math.min(b,Math.round(parseFloat(fd.get('amt'))*100)/100);if(a>0){st.pays.push({amt:a,date:new Date().toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})});toast('Payment of '+money(a)+' recorded (demo)')}},'Pay (demo)');return 1},
+ plan(){st.plan=!st.plan},
+ theme(){theme=isDark()?'light':'dark';try{localStorage.setItem('seis-theme',theme)}catch(e){}applyTheme();const d=isDark();document.querySelectorAll('.tg').forEach(b=>{b.setAttribute('aria-checked',d);b.querySelector('.kn').innerHTML=d?MOON:SUN});return 1},
+ set(v){const[k,x]=v.split(':');st[k]=x},
+ waiver(){dialog(`<h2>Studio safety waiver · FINA 1161</h2><p class="sm mut">Sample text: I’ll follow studio safety rules, wear protective gear when told to, and report injuries right away.</p><label class="row sm" style="gap:10px;font-weight:600"><input type="checkbox" name="ok" required style="width:22px;min-height:22px;accent-color:var(--acc)">I’ve read and agree (demo)</label>`,()=>{st.waiver=true;toast('Waiver signed')},'Sign');return 1},
+ withdraw(v){const c=FALL.find(x=>x.crn===+v);dialog(`<h2>Withdraw from ${c.code}?</h2><p class="mut">${c.title}. You’ll get a W on your transcript. It doesn’t affect your GPA, and there’s no refund.</p>`,()=>{st.fallW.push(c.crn);toast('Withdrawn from '+c.code)},'Withdraw');return 1},
+ ovr(v){v=+v;st.ovr[v]='pending';toast('Override requested for '+byCrn(v).code);setTimeout(()=>{if(st.ovr[v]==='pending'){st.ovr[v]='ok';save();toast('Demo: override approved for '+byCrn(v).code+'. You can add it now.');render()}},3000)},
+ csreg(v){const c=CS.find(x=>x.id===v);dialog(`<h2>Register for ${c.code}?</h2><p class="mut">${c.title} · ${c.when}<br>Fee ${money(c.fee)}, due now.</p>`,()=>{st.cs.push(v);toast('Registered for '+c.code)},'Register');return 1},
+ cswd(v){const c=CS.find(x=>x.id===v);dialog(`<h2>Withdraw from ${c.code}?</h2><p class="mut">Sample policy: full refund up to 7 days before the start date.</p>`,()=>{st.cs=st.cs.filter(x=>x!==v);st.csPaid=Math.max(0,st.csPaid-c.fee);toast('Withdrawn from '+c.code)},'Withdraw');return 1},
+ cspay(){st.csPaid=CS.filter(c=>st.cs.includes(c.id)).reduce((a,c)=>a+c.fee,0);toast('Payment recorded (demo)')},
+ letter(v){st.letter=+v},
+ edit(f){const L={pref:'Preferred name',addr:'Address',phone:'Phone'}[f];dialog(`<h2>Edit ${L.toLowerCase()}</h2><label class="f">${L}<input name="v" value="${esc(st[f])}" required maxlength="80"></label>`,fd=>{const v=String(fd.get('v')).trim();if(v){st[f]=v;toast(L+' saved')}},'Save');return 1}};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(el.dataset.a==='tdrop'&&e.target!==el)return;
+ const keep=A[el.dataset.a]?.(el.dataset.v,el);if(!keep){save();render()}});
+document.addEventListener('input',e=>{const k=e.target.dataset.in;if(!k)return;st[k]=e.target.value;save();
+ if(k==='q'){const r=$('#results');if(r)r.innerHTML=results()}else render()});
+addEventListener('hashchange',render);render();
+}
+</script>
+</body>
+</html>
